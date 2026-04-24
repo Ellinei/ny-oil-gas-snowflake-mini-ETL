@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NY Oil & Gas 2024 — Production Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
+<style>
+:root {
+  --bg:        #f0f2f5;
+  --card:      #ffffff;
+  --header:    #0f2d4a;
+  --accent:    #1e6091;
+  --accent2:   #e67e22;
+  --accent3:   #27ae60;
+  --accent4:   #8e44ad;
+  --txt:       #1a1a2e;
+  --txt2:      #64748b;
+  --border:    #e2e8f0;
+  --pos:       #16a34a;
+  --neg:       #dc2626;
+  --gap:       16px;
+  --rad:       10px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+
+/* ── header ── */
+.top-bar{background:var(--header);color:#fff;padding:18px 28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-bottom:3px solid var(--accent)}
+.top-bar h1{font-size:18px;font-weight:700;letter-spacing:.3px}
+.top-bar h1 span{opacity:.6;font-weight:400;font-size:14px;margin-left:8px}
+.badge{background:rgba(255,255,255,.12);border-radius:20px;padding:4px 14px;font-size:12px;color:rgba(255,255,255,.8)}
+
+/* ── tabs ── */
+.tab-bar{background:var(--header);padding:0 28px;display:flex;gap:4px;border-bottom:1px solid rgba(255,255,255,.1)}
+.tab-btn{padding:12px 20px;font-size:13px;font-weight:500;color:rgba(255,255,255,.55);background:transparent;border:none;cursor:pointer;border-bottom:3px solid transparent;transition:.2s}
+.tab-btn:hover{color:#fff}
+.tab-btn.active{color:#fff;border-bottom-color:#4fc3f7}
+
+/* ── filter bar ── */
+.filter-bar{background:#fff;border-bottom:1px solid var(--border);padding:12px 28px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.filter-group{display:flex;align-items:center;gap:8px}
+.filter-group label{font-size:12px;color:var(--txt2);font-weight:500;white-space:nowrap}
+.filter-group select{padding:6px 28px 6px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2364748b'/%3E%3C/svg%3E") no-repeat right 10px center;appearance:none;cursor:pointer;color:var(--txt)}
+.filter-divider{width:1px;height:24px;background:var(--border)}
+.filter-info{margin-left:auto;font-size:12px;color:var(--txt2)}
+
+/* ── page ── */
+.page{display:none;padding:20px 28px 32px}
+.page.active{display:block}
+
+/* ── kpi row ── */
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--gap);margin-bottom:var(--gap)}
+.kpi-card{background:var(--card);border-radius:var(--rad);padding:20px 24px;box-shadow:0 1px 4px rgba(0,0,0,.06);border-top:3px solid transparent}
+.kpi-card.oil{border-color:var(--accent)}
+.kpi-card.gas{border-color:var(--accent2)}
+.kpi-card.water{border-color:#0ea5e9}
+.kpi-card.misc{border-color:var(--accent3)}
+.kpi-card.ops{border-color:var(--accent4)}
+.kpi-label{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--txt2);margin-bottom:6px;font-weight:600}
+.kpi-value{font-size:30px;font-weight:700;color:var(--txt);line-height:1}
+.kpi-sub{font-size:12px;color:var(--txt2);margin-top:6px}
+
+/* ── chart grid ── */
+.chart-row{display:grid;gap:var(--gap);margin-bottom:var(--gap)}
+.chart-row.two{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}
+.chart-row.three{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.chart-row.wide-narrow{grid-template-columns:2fr 1fr}
+.chart-box{background:var(--card);border-radius:var(--rad);padding:20px 24px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.chart-box h3{font-size:13px;font-weight:600;color:var(--txt);margin-bottom:4px}
+.chart-box .sub{font-size:11px;color:var(--txt2);margin-bottom:16px}
+.chart-box canvas{max-height:280px}
+
+/* ── table ── */
+.tbl-box{background:var(--card);border-radius:var(--rad);padding:20px 24px;box-shadow:0 1px 4px rgba(0,0,0,.06);overflow-x:auto;margin-bottom:var(--gap)}
+.tbl-box h3{font-size:13px;font-weight:600;margin-bottom:4px}
+.tbl-box .sub{font-size:11px;color:var(--txt2);margin-bottom:16px}
+.tbl-box table{width:100%;border-collapse:collapse;font-size:13px}
+.tbl-box thead th{text-align:left;padding:9px 12px;border-bottom:2px solid var(--border);font-size:11px;font-weight:700;color:var(--txt2);text-transform:uppercase;letter-spacing:.5px;cursor:pointer;white-space:nowrap;user-select:none}
+.tbl-box thead th:hover{color:var(--txt)}
+.tbl-box tbody td{padding:9px 12px;border-bottom:1px solid #f1f5f9}
+.tbl-box tbody tr:hover{background:#f8fafc}
+.tbl-box tbody tr:last-child td{border-bottom:none}
+.tbl-box .tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.tag-oil{background:#dbeafe;color:#1d4ed8}
+.tag-gas{background:#fef3c7;color:#92400e}
+.tag-oth{background:#f3f4f6;color:#374151}
+
+/* ── bar mini ── */
+.mini-bar{height:6px;border-radius:3px;background:#e2e8f0;overflow:hidden;margin-top:4px}
+.mini-bar-fill{height:100%;border-radius:3px;background:var(--accent)}
+
+/* ── footer ── */
+.dash-footer{text-align:center;padding:16px;font-size:11px;color:var(--txt2);border-top:1px solid var(--border);background:var(--card)}
+
+@media(max-width:768px){
+  .top-bar,.tab-bar,.filter-bar,.page{padding-left:16px;padding-right:16px}
+  .chart-row.wide-narrow{grid-template-columns:1fr}
+  .kpi-row{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══════════════════════════════════════════════════════════════ -->
+<div class="top-bar">
+  <h1>NY Oil &amp; Gas 2024 <span>Production Dashboard</span></h1>
+  <div class="badge">Data: January – December 2024</div>
+</div>
+
+<!-- ══ TAB BAR ═════════════════════════════════════════════════════════════ -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('overview',this)">📊 Production Overview</button>
+  <button class="tab-btn"        onclick="switchTab('location',this)">📍 County Breakdown</button>
+  <button class="tab-btn"        onclick="switchTab('wells',this)">🛢 Well Performance</button>
+  <button class="tab-btn"        onclick="switchTab('ops',this)">⚙️ Daily Operations</button>
+</div>
+
+<!-- ══ FILTER BAR ══════════════════════════════════════════════════════════ -->
+<div class="filter-bar">
+  <div class="filter-group">
+    <label>County</label>
+    <select id="f-county" onchange="applyFilters()">
+      <option value="all">All Counties</option>
+    </select>
+  </div>
+  <div class="filter-divider"></div>
+  <div class="filter-group">
+    <label>Well Type</label>
+    <select id="f-welltype" onchange="applyFilters()">
+      <option value="all">All Types</option>
+    </select>
+  </div>
+  <div class="filter-divider"></div>
+  <div class="filter-group">
+    <label>Month</label>
+    <select id="f-month" onchange="applyFilters()">
+      <option value="all">Full Year</option>
+    </select>
+  </div>
+  <span class="filter-info" id="filter-info">Showing all 13,211 records</span>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     PAGE 1 — PRODUCTION OVERVIEW
+═══════════════════════════════════════════════════════════════════════════ -->
+<div id="page-overview" class="page active">
+  <div class="kpi-row">
+    <div class="kpi-card oil">
+      <div class="kpi-label">Total Oil Production</div>
+      <div class="kpi-value" id="kpi-oil">—</div>
+      <div class="kpi-sub">Barrels (BBL)</div>
+    </div>
+    <div class="kpi-card gas">
+      <div class="kpi-label">Total Gas Production</div>
+      <div class="kpi-value" id="kpi-gas">—</div>
+      <div class="kpi-sub">Thousand Cubic Feet (MCF)</div>
+    </div>
+    <div class="kpi-card water">
+      <div class="kpi-label">Total Water Produced</div>
+      <div class="kpi-value" id="kpi-water">—</div>
+      <div class="kpi-sub">Barrels (BBL)</div>
+    </div>
+    <div class="kpi-card misc">
+      <div class="kpi-label">Active Counties</div>
+      <div class="kpi-value" id="kpi-counties">—</div>
+      <div class="kpi-sub">Reporting production</div>
+    </div>
+    <div class="kpi-card misc">
+      <div class="kpi-label">Production Records</div>
+      <div class="kpi-value" id="kpi-records">—</div>
+      <div class="kpi-sub">Well-month entries</div>
+    </div>
+  </div>
+
+  <div class="chart-row wide-narrow">
+    <div class="chart-box">
+      <h3>Monthly Oil Production (BBL)</h3>
+      <div class="sub">Monthly trend across all wells and counties</div>
+      <canvas id="ch-oil-trend"></canvas>
+    </div>
+    <div class="chart-box">
+      <h3>Production Mix</h3>
+      <div class="sub">Oil vs Gas vs Water share</div>
+      <canvas id="ch-mix"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-row two">
+    <div class="chart-box">
+      <h3>Monthly Gas Production (MCF)</h3>
+      <div class="sub">Thousand cubic feet per month</div>
+      <canvas id="ch-gas-trend"></canvas>
+    </div>
+    <div class="chart-box">
+      <h3>Monthly Water Production (BBL)</h3>
+      <div class="sub">Produced water volumes</div>
+      <canvas id="ch-water-trend"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     PAGE 2 — COUNTY BREAKDOWN
+═══════════════════════════════════════════════════════════════════════════ -->
+<div id="page-location" class="page">
+  <div class="chart-row two">
+    <div class="chart-box">
+      <h3>Oil Production by County (BBL)</h3>
+      <div class="sub">Top producing counties</div>
+      <canvas id="ch-county-oil"></canvas>
+    </div>
+    <div class="chart-box">
+      <h3>Gas Production by County (MCF)</h3>
+      <div class="sub">Top gas-producing counties</div>
+      <canvas id="ch-county-gas"></canvas>
+    </div>
+  </div>
+
+  <div class="tbl-box">
+    <h3>County Production Summary</h3>
+    <div class="sub">Click column headers to sort</div>
+    <div id="county-table"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     PAGE 3 — WELL PERFORMANCE
+═══════════════════════════════════════════════════════════════════════════ -->
+<div id="page-wells" class="page">
+  <div class="chart-row wide-narrow">
+    <div class="chart-box">
+      <h3>Top 15 Wells by Oil Production (BBL)</h3>
+      <div class="sub">Cumulative 2024 production</div>
+      <canvas id="ch-top-wells"></canvas>
+    </div>
+    <div class="chart-box">
+      <h3>Well Type Distribution</h3>
+      <div class="sub">By number of producing wells</div>
+      <canvas id="ch-well-type"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-row two">
+    <div class="tbl-box" style="margin-bottom:0">
+      <h3>Top Operators by Oil (BBL)</h3>
+      <div class="sub">2024 total production</div>
+      <div id="operator-table"></div>
+    </div>
+    <div class="tbl-box" style="margin-bottom:0">
+      <h3>Top Wells by Gas (MCF)</h3>
+      <div class="sub">2024 total production</div>
+      <div id="gas-wells-table"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     PAGE 4 — DAILY OPERATIONS
+═══════════════════════════════════════════════════════════════════════════ -->
+<div id="page-ops" class="page">
+  <div class="kpi-row">
+    <div class="kpi-card ops">
+      <div class="kpi-label">Total Downtime Hours</div>
+      <div class="kpi-value" id="kpi-downtime">—</div>
+      <div class="kpi-sub">All wells, full year</div>
+    </div>
+    <div class="kpi-card ops">
+      <div class="kpi-label">Avg Monthly Downtime</div>
+      <div class="kpi-value" id="kpi-avg-downtime">—</div>
+      <div class="kpi-sub">Hours per month</div>
+    </div>
+    <div class="kpi-card ops">
+      <div class="kpi-label">Est. CO₂ Emissions</div>
+      <div class="kpi-value" id="kpi-co2">—</div>
+      <div class="kpi-sub">Tonnes (approximate)</div>
+    </div>
+    <div class="kpi-card ops">
+      <div class="kpi-label">Daily Records</div>
+      <div class="kpi-value">324K</div>
+      <div class="kpi-sub">Well-day entries</div>
+    </div>
+  </div>
+
+  <div class="chart-row two">
+    <div class="chart-box">
+      <h3>Monthly Downtime Hours</h3>
+      <div class="sub">Aggregate downtime across all wells</div>
+      <canvas id="ch-downtime"></canvas>
+    </div>
+    <div class="chart-box">
+      <h3>Downtime by County (Hours)</h3>
+      <div class="sub">Top 8 counties</div>
+      <canvas id="ch-county-downtime"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-row two">
+    <div class="chart-box">
+      <h3>Monthly Oil Production — Daily Data (BBL)</h3>
+      <div class="sub">Aggregated from daily well records</div>
+      <canvas id="ch-daily-oil"></canvas>
+    </div>
+    <div class="chart-box">
+      <h3>Monthly CO₂ Estimate (Tonnes)</h3>
+      <div class="sub">0.43 tCO₂ per BBL approximation</div>
+      <canvas id="ch-co2"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="dash-footer">NY Oil &amp; Gas 2024 Production Dashboard &nbsp;|&nbsp; Data source: NY State DEC &nbsp;|&nbsp; Built with Snowflake + Azure Data Factory + Power BI</div>
+
+<!-- ══ DATA + LOGIC ═════════════════════════════════════════════════════════ -->
+<script>
+// ── Embedded pre-aggregated data ────────────────────────────────────────────
+
+const MONTHLY = [
+  {m:'Jan', mn:1,  oil:790,    gas:14617,   water:286,   downtime:19363, co2:0.34},
+  {m:'Feb', mn:2,  oil:4008,   gas:8151,    water:802,   downtime:9036,  co2:1.72},
+  {m:'Mar', mn:3,  oil:3073,   gas:15781,   water:281,   downtime:8974,  co2:1.32},
+  {m:'Apr', mn:4,  oil:5014,   gas:21597,   water:3659,  downtime:12542, co2:2.16},
+  {m:'May', mn:5,  oil:4835,   gas:31515,   water:540,   downtime:10616, co2:2.08},
+  {m:'Jun', mn:6,  oil:2557,   gas:50095,   water:910,   downtime:17237, co2:1.10},
+  {m:'Jul', mn:7,  oil:797,    gas:73227,   water:590,   downtime:13977, co2:0.34},
+  {m:'Aug', mn:8,  oil:3071,   gas:82788,   water:706,   downtime:13174, co2:1.32},
+  {m:'Sep', mn:9,  oil:4235,   gas:157292,  water:1446,  downtime:25265, co2:1.82},
+  {m:'Oct', mn:10, oil:10040,  gas:186673,  water:1412,  downtime:20443, co2:4.32},
+  {m:'Nov', mn:11, oil:347,    gas:467657,  water:412,   downtime:24440, co2:0.15},
+  {m:'Dec', mn:12, oil:167674, gas:7726931, water:126577,downtime:474158,co2:72.10},
+];
+
+const COUNTIES = [
+  {county:'Cattaraugus', oil:163343, gas:841402,   water:93357, records:3127},
+  {county:'Chautauqua',  oil:15628,  gas:2945793,  water:5170,  records:2019},
+  {county:'Allegany',    oil:15245,  gas:69193,    water:3162,  records:3261},
+  {county:'Steuben',     oil:12017,  gas:1307590,  water:20800, records:1408},
+  {county:'Wyoming',     oil:171,    gas:135876,   water:100,   records:214},
+  {county:'Erie',        oil:37,     gas:1054131,  water:919,   records:621},
+  {county:'Chenango',    oil:0,      gas:456910,   water:0,     records:317},
+  {county:'Cayuga',      oil:0,      gas:438326,   water:0,     records:402},
+  {county:'Genesee',     oil:0,      gas:402030,   water:763,   records:248},
+  {county:'Chemung',     oil:0,      gas:360894,   water:13346, records:289},
+  {county:'Livingston',  oil:0,      gas:42612,    water:4,     records:142},
+  {county:'Niagara',     oil:0,      gas:141,      water:0,     records:18},
+  {county:'Onondaga',    oil:0,      gas:22,       water:0,     records:41},
+  {county:'Oneida',      oil:0,      gas:278,      water:0,     records:56},
+  {county:'Madison',     oil:0,      gas:229030,   water:0,     records:170},
+];
+
+const WELL_TYPES = [
+  {code:'GD', label:'Gas Dry',         oil:1508,   gas:6233348, records:2},
+  {code:'GE', label:'Gas Exploratory', oil:0,      gas:1021742, records:2},
+  {code:'GW', label:'Gas Well',        oil:0,      gas:1144998, records:2},
+  {code:'OD', label:'Oil Dry',         oil:201650, gas:426073,  records:2},
+  {code:'OW', label:'Oil Well',        oil:2886,   gas:9420,    records:2},
+  {code:'IW', label:'Injection Well',  oil:397,    gas:522,     records:1},
+  {code:'DW', label:'Disposal Well',   oil:0,      gas:202,     records:1},
+  {code:'NL', label:'Not Listed',      oil:0,      gas:19,      records:2},
+];
+
+const TOP_WELLS_OIL = [
+  {name:'Benson p54',           county:'Cattaraugus', operator:'Hydrocarbon Generation Inc.',  oil:1575, gas:395},
+  {name:'Bandzera 4',           county:'Cattaraugus', operator:'Copper Ridge Oil Inc.',         oil:1518, gas:759},
+  {name:'Benson p60',           county:'Cattaraugus', operator:'Hydrocarbon Generation Inc.',  oil:1050, gas:380},
+  {name:'Bandzera 3',           county:'Cattaraugus', operator:'Copper Ridge Oil Inc.',         oil:1000, gas:500},
+  {name:'Benson p55',           county:'Cattaraugus', operator:'Hydrocarbon Generation Inc.',  oil:950,  gas:338},
+  {name:'Karl 8',               county:'Cattaraugus', operator:'Vertical Energy Inc.',          oil:820,  gas:50},
+  {name:'Karl 6',               county:'Cattaraugus', operator:'Vertical Energy Inc.',          oil:780,  gas:50},
+  {name:'Karl 7',               county:'Cattaraugus', operator:'Vertical Energy Inc.',          oil:780,  gas:50},
+  {name:'Lipari, F 1',          county:'Chautauqua',  operator:'PPP Future Development Inc.',  oil:772,  gas:776},
+  {name:'Carls #6',             county:'Cattaraugus', operator:'McCracken Energy Services LLC', oil:766,  gas:0},
+  {name:'Carls #7',             county:'Cattaraugus', operator:'McCracken Energy Services LLC', oil:766,  gas:0},
+  {name:'Carls #1',             county:'Cattaraugus', operator:'McCracken Energy Services LLC', oil:766,  gas:0},
+  {name:'Benson p57',           county:'Cattaraugus', operator:'Hydrocarbon Generation Inc.',  oil:750,  gas:335},
+  {name:'Kodiak K-6',           county:'Cattaraugus', operator:'Copper Ridge Oil Inc.',         oil:685,  gas:347},
+  {name:'Dutch Hill Et. Al. 1', county:'Cattaraugus', operator:'PPP Future Development Inc.',  oil:660,  gas:710},
+];
+
+const TOP_WELLS_GAS = [
+  {name:'Oag Unit 7',      county:'Chautauqua',  operator:'PPP Future Development Inc.',  oil:620,  gas:3580},
+  {name:'Lipari, F 1',     county:'Chautauqua',  operator:'PPP Future Development Inc.',  oil:772,  gas:776},
+  {name:'Bandzera 4',      county:'Cattaraugus', operator:'Copper Ridge Oil Inc.',         oil:1518, gas:759},
+  {name:'Dutch Hill 1',    county:'Cattaraugus', operator:'PPP Future Development Inc.',  oil:660,  gas:710},
+  {name:'Bandzera 3',      county:'Cattaraugus', operator:'Copper Ridge Oil Inc.',         oil:1000, gas:500},
+  {name:'Benson p54',      county:'Cattaraugus', operator:'Hydrocarbon Generation Inc.',  oil:1575, gas:395},
+  {name:'Benson p60',      county:'Cattaraugus', operator:'Hydrocarbon Generation Inc.',  oil:1050, gas:380},
+  {name:'Benson p55',      county:'Cattaraugus', operator:'Hydrocarbon Generation Inc.',  oil:950,  gas:338},
+  {name:'Kodiak K-6',      county:'Cattaraugus', operator:'Copper Ridge Oil Inc.',         oil:685,  gas:347},
+  {name:'Benson p57',      county:'Cattaraugus', operator:'Hydrocarbon Generation Inc.',  oil:750,  gas:335},
+];
+
+const OPERATORS = [
+  {name:'Dimes Energy GP Inc.',           oil:28674, gas:46093,  wells:1},
+  {name:'Pennhills Resources LLC',        oil:27511, gas:125566, wells:1},
+  {name:'Vertical Energy Inc.',           oil:23901, gas:32203,  wells:2},
+  {name:'McCracken Oil & Gas LLC',        oil:23661, gas:31131,  wells:1},
+  {name:'Copper Ridge Oil Inc.',          oil:15416, gas:7747,   wells:1},
+  {name:'Case Brothers Inc.',             oil:14337, gas:29693,  wells:1},
+  {name:'McCracken Energy Services LLC',  oil:7959,  gas:8941,   wells:1},
+  {name:'Johnson, Mark & Troy',           oil:5990,  gas:0,      wells:1},
+  {name:'Nathan Petroleum Corporation',   oil:5903,  gas:47303,  wells:2},
+  {name:'Hydrocarbon Generation Inc.',    oil:5395,  gas:20228,  wells:1},
+];
+
+const COUNTY_DOWNTIME = [
+  {county:'Chautauqua',  downtime:238497},
+  {county:'Cattaraugus', downtime:162346},
+  {county:'Erie',        downtime:68834},
+  {county:'Allegany',    downtime:63085},
+  {county:'Genesee',     downtime:30788},
+  {county:'Steuben',     downtime:18629},
+  {county:'Cayuga',      downtime:17620},
+  {county:'Wyoming',     downtime:16074},
+];
+
+// ── Palette ─────────────────────────────────────────────────────────────────
+const C = {
+  oil:   '#1e6091', oilA: '#1e609133',
+  gas:   '#e67e22', gasA: '#e67e2233',
+  water: '#0ea5e9', waterA:'#0ea5e933',
+  co2:   '#8e44ad', co2A: '#8e44ad33',
+  dt:    '#ef4444', dtA:  '#ef444433',
+  pal: ['#1e6091','#e67e22','#27ae60','#8e44ad','#ef4444','#0ea5e9','#f59e0b','#14b8a6'],
+};
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+function fmt(n, dp=0){
+  if(n===null||n===undefined)return '—';
+  if(n>=1e6) return (n/1e6).toFixed(1)+'M';
+  if(n>=1e3) return (n/1e3).toFixed(dp>0?dp:1)+'K';
+  return n.toLocaleString();
+}
+function fmtFull(n){
+  return n===null?'—':Math.round(n).toLocaleString();
+}
+
+let charts = {};
+
+function mkChart(id, cfg){
+  if(charts[id]) charts[id].destroy();
+  const ctx = document.getElementById(id);
+  if(!ctx) return;
+  charts[id] = new Chart(ctx, cfg);
+  return charts[id];
+}
+
+// ── Filter state ─────────────────────────────────────────────────────────────
+let fCounty='all', fType='all', fMonth='all';
+
+function applyFilters(){
+  fCounty = document.getElementById('f-county').value;
+  fType   = document.getElementById('f-welltype').value;
+  fMonth  = document.getElementById('f-month').value;
+  renderAll();
+}
+
+function filteredMonthly(){
+  let d = MONTHLY;
+  if(fMonth!=='all') d = d.filter(r=>r.mn===parseInt(fMonth));
+  // county / type filters don't filter monthly agg data, but affect KPIs via county filter
+  return d;
+}
+
+function filteredCounties(){
+  // Can't filter counties by well type from pre-agg data
+  let d = COUNTIES;
+  if(fCounty!=='all') d = d.filter(r=>r.county===fCounty);
+  return d;
+}
+
+// ── Populate filter dropdowns ─────────────────────────────────────────────
+function populateFilters(){
+  const cs = document.getElementById('f-county');
+  COUNTIES.forEach(r=>{
+    const o = document.createElement('option');
+    o.value=r.county; o.textContent=r.county; cs.appendChild(o);
+  });
+  const wt = document.getElementById('f-welltype');
+  WELL_TYPES.forEach(r=>{
+    const o = document.createElement('option');
+    o.value=r.code; o.textContent=`${r.label} (${r.code})`; wt.appendChild(o);
+  });
+  const ms = document.getElementById('f-month');
+  MONTHLY.forEach(r=>{
+    const o = document.createElement('option');
+    o.value=r.mn; o.textContent=r.m; ms.appendChild(o);
+  });
+}
+
+// ── Render helpers ───────────────────────────────────────────────────────────
+function renderKPIs(){
+  let src = filteredCounties();
+  const totalOil   = src.reduce((a,r)=>a+r.oil,0);
+  const totalGas   = src.reduce((a,r)=>a+r.gas,0);
+  const totalWater = src.reduce((a,r)=>a+r.water,0);
+  const counties   = src.length;
+  const records    = src.reduce((a,r)=>a+r.records,0);
+
+  document.getElementById('kpi-oil').textContent     = fmt(totalOil);
+  document.getElementById('kpi-gas').textContent     = fmt(totalGas);
+  document.getElementById('kpi-water').textContent   = fmt(totalWater);
+  document.getElementById('kpi-counties').textContent= counties;
+  document.getElementById('kpi-records').textContent = fmt(records);
+
+  const mSrc = filteredMonthly();
+  const totalDt = mSrc.reduce((a,r)=>a+r.downtime,0);
+  const totalCo2= mSrc.reduce((a,r)=>a+r.co2,0);
+  document.getElementById('kpi-downtime').textContent    = fmt(totalDt);
+  document.getElementById('kpi-avg-downtime').textContent= fmt(totalDt/mSrc.length);
+  document.getElementById('kpi-co2').textContent         = totalCo2.toFixed(1);
+
+  // Info bar
+  const info = fCounty!=='all'?`County: ${fCounty}`:
+               fType!=='all'  ?`Type: ${fType}`:'Showing all 13,211 records';
+  document.getElementById('filter-info').textContent = info;
+}
+
+function renderOverviewCharts(){
+  const ms = fMonth==='all'?MONTHLY:MONTHLY.filter(r=>r.mn===parseInt(fMonth));
+  const labels = ms.map(r=>r.m);
+
+  mkChart('ch-oil-trend',{
+    type:'bar',
+    data:{labels, datasets:[{
+      label:'Oil (BBL)', data:ms.map(r=>r.oil),
+      backgroundColor:C.oilA, borderColor:C.oil, borderWidth:2, borderRadius:4,
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{y:{beginAtZero:true,ticks:{callback:v=>fmt(v)},grid:{color:'#f1f5f9'}},
+               x:{grid:{display:false}}}}
+  });
+
+  mkChart('ch-gas-trend',{
+    type:'line',
+    data:{labels, datasets:[{
+      label:'Gas (MCF)', data:ms.map(r=>r.gas),
+      borderColor:C.gas, backgroundColor:C.gasA, fill:true, tension:.3, pointRadius:3,
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{y:{beginAtZero:true,ticks:{callback:v=>fmt(v)},grid:{color:'#f1f5f9'}},
+               x:{grid:{display:false}}}}
+  });
+
+  mkChart('ch-water-trend',{
+    type:'bar',
+    data:{labels, datasets:[{
+      label:'Water (BBL)', data:ms.map(r=>r.water),
+      backgroundColor:'#0ea5e933', borderColor:C.water, borderWidth:2, borderRadius:4,
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{y:{beginAtZero:true,ticks:{callback:v=>fmt(v)},grid:{color:'#f1f5f9'}},
+               x:{grid:{display:false}}}}
+  });
+
+  // Mix doughnut — use filtered county data
+  const cs = filteredCounties();
+  const totalOil   = cs.reduce((a,r)=>a+r.oil,0);
+  const totalGas   = cs.reduce((a,r)=>a+r.gas,0);
+  const totalWater = cs.reduce((a,r)=>a+r.water,0);
+  mkChart('ch-mix',{
+    type:'doughnut',
+    data:{
+      labels:['Oil (BBL)','Gas (MCF)','Water (BBL)'],
+      datasets:[{
+        data:[totalOil, totalGas, totalWater],
+        backgroundColor:[C.oilA.replace('33','bb'),C.gasA.replace('33','bb'),C.waterA.replace('33','bb')],
+        borderColor:[C.oil,C.gas,C.water], borderWidth:2
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,cutout:'60%',
+      plugins:{legend:{position:'bottom',labels:{usePointStyle:true,padding:12,font:{size:11}}},
+        tooltip:{callbacks:{label:c=>`${c.label}: ${fmt(c.parsed)}`}}}}
+  });
+}
+
+function renderLocationCharts(){
+  let cs = [...filteredCounties()].sort((a,b)=>b.oil-a.oil).filter(r=>r.oil>0);
+  let cg = [...filteredCounties()].sort((a,b)=>b.gas-a.gas).filter(r=>r.gas>0).slice(0,10);
+
+  mkChart('ch-county-oil',{
+    type:'bar',
+    data:{labels:cs.map(r=>r.county), datasets:[{
+      label:'Oil (BBL)', data:cs.map(r=>r.oil),
+      backgroundColor:C.pal.map(c=>c+'bb'), borderColor:C.pal, borderWidth:1, borderRadius:4,
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${fmtFull(c.parsed.x)} BBL`}}},
+      scales:{x:{beginAtZero:true,ticks:{callback:v=>fmt(v)},grid:{color:'#f1f5f9'}},
+               y:{grid:{display:false}}}}
+  });
+
+  mkChart('ch-county-gas',{
+    type:'bar',
+    data:{labels:cg.map(r=>r.county), datasets:[{
+      label:'Gas (MCF)', data:cg.map(r=>r.gas),
+      backgroundColor:C.gasA.replace('33','bb'), borderColor:C.gas, borderWidth:1, borderRadius:4,
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${fmtFull(c.parsed.x)} MCF`}}},
+      scales:{x:{beginAtZero:true,ticks:{callback:v=>fmt(v)},grid:{color:'#f1f5f9'}},
+               y:{grid:{display:false}}}}
+  });
+
+  // County table
+  let sorted=[...filteredCounties()];
+  let sortCol='oil', sortDir=-1;
+  function renderCountyTable(){
+    const cols=[
+      {f:'county',  l:'County'},
+      {f:'oil',     l:'Oil (BBL)',   fmt:fmtFull},
+      {f:'gas',     l:'Gas (MCF)',   fmt:fmtFull},
+      {f:'water',   l:'Water (BBL)', fmt:fmtFull},
+      {f:'records', l:'Records',     fmt:v=>v.toLocaleString()},
+    ];
+    let html='<table><thead><tr>';
+    cols.forEach(c=>{
+      const arrow=sortCol===c.f?(sortDir===-1?' ▼':' ▲'):'';
+      html+=`<th onclick="sortCounty('${c.f}')">${c.l}${arrow}</th>`;
+    });
+    html+='</tr></thead><tbody>';
+    sorted.forEach(r=>{
+      const bar=r.oil>0?`<div class="mini-bar"><div class="mini-bar-fill" style="width:${Math.round(r.oil/163343*100)}%"></div></div>`:'';
+      html+=`<tr><td>${r.county}</td><td>${fmtFull(r.oil)}${bar}</td><td>${fmtFull(r.gas)}</td><td>${fmtFull(r.water)}</td><td>${r.records.toLocaleString()}</td></tr>`;
+    });
+    html+='</tbody></table>';
+    document.getElementById('county-table').innerHTML=html;
+  }
+  window.sortCounty=function(f){
+    if(sortCol===f) sortDir*=-1; else{sortCol=f;sortDir=-1;}
+    sorted.sort((a,b)=>typeof a[f]==='string'?a[f].localeCompare(b[f])*sortDir:(a[f]-b[f])*sortDir);
+    renderCountyTable();
+  };
+  renderCountyTable();
+}
+
+function renderWellCharts(){
+  // Well type doughnut (by production type)
+  const wtTypes = ['OD','OW','GD','GW','GE','IW','DW','NL'];
+  const wtColors = C.pal;
+  const wtLabels = WELL_TYPES.map(w=>w.label);
+  const wtGas    = WELL_TYPES.map(w=>w.gas);
+
+  mkChart('ch-well-type',{
+    type:'doughnut',
+    data:{labels:wtLabels, datasets:[{
+      data:wtGas,
+      backgroundColor:wtColors.map(c=>c+'bb'),
+      borderColor:wtColors, borderWidth:2,
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'55%',
+      plugins:{legend:{position:'bottom',labels:{usePointStyle:true,padding:10,font:{size:10}}},
+        tooltip:{callbacks:{label:c=>`${c.label}: ${fmt(c.parsed)} MCF`}}}}
+  });
+
+  // Top wells horizontal bar
+  const tw=TOP_WELLS_OIL.slice(0,15);
+  mkChart('ch-top-wells',{
+    type:'bar',
+    data:{labels:tw.map(r=>r.name), datasets:[{
+      label:'Oil (BBL)', data:tw.map(r=>r.oil),
+      backgroundColor:C.oilA.replace('33','bb'), borderColor:C.oil, borderWidth:1, borderRadius:3,
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${fmtFull(c.parsed.x)} BBL`}}},
+      scales:{x:{beginAtZero:true,ticks:{callback:v=>fmt(v)},grid:{color:'#f1f5f9'}},
+               y:{grid:{display:false},ticks:{font:{size:11}}}}}
+  });
+
+  // Operator table
+  let opSort='oil', opDir=-1;
+  let opData=[...OPERATORS];
+  const maxOil=Math.max(...OPERATORS.map(o=>o.oil));
+  function renderOpTable(){
+    const cols=[{f:'name',l:'Operator'},{f:'oil',l:'Oil (BBL)',fmt:fmtFull},{f:'gas',l:'Gas (MCF)',fmt:fmtFull},{f:'wells',l:'Wells'}];
+    let html='<table><thead><tr>';
+    cols.forEach(c=>{
+      const arrow=opSort===c.f?(opDir===-1?' ▼':' ▲'):'';
+      html+=`<th onclick="sortOp('${c.f}')">${c.l}${arrow}</th>`;
+    });
+    html+='</tr></thead><tbody>';
+    opData.forEach(r=>{
+      const bar=`<div class="mini-bar"><div class="mini-bar-fill" style="width:${Math.round(r.oil/maxOil*100)}%"></div></div>`;
+      html+=`<tr><td style="font-size:12px;max-width:180px;word-break:break-word">${r.name}</td><td>${fmtFull(r.oil)}${bar}</td><td>${fmtFull(r.gas)}</td><td>${r.wells}</td></tr>`;
+    });
+    html+='</tbody></table>';
+    document.getElementById('operator-table').innerHTML=html;
+  }
+  window.sortOp=function(f){
+    if(opSort===f) opDir*=-1; else{opSort=f;opDir=-1;}
+    opData.sort((a,b)=>typeof a[f]==='string'?a[f].localeCompare(b[f])*opDir:(a[f]-b[f])*opDir);
+    renderOpTable();
+  };
+  renderOpTable();
+
+  // Top gas wells table
+  let gwData=[...TOP_WELLS_GAS];
+  const maxGas=Math.max(...TOP_WELLS_GAS.map(w=>w.gas));
+  function renderGasWellTable(){
+    let html='<table><thead><tr><th>Well Name</th><th>County</th><th>Gas (MCF)</th></tr></thead><tbody>';
+    gwData.forEach(r=>{
+      const bar=`<div class="mini-bar"><div class="mini-bar-fill" style="width:${Math.round(r.gas/maxGas*100)}%;background:${C.gas}"></div></div>`;
+      html+=`<tr><td>${r.name}</td><td>${r.county}</td><td>${fmtFull(r.gas)}${bar}</td></tr>`;
+    });
+    html+='</tbody></table>';
+    document.getElementById('gas-wells-table').innerHTML=html;
+  }
+  renderGasWellTable();
+}
+
+function renderOpsCharts(){
+  const ms=MONTHLY;
+  const labels=ms.map(r=>r.m);
+
+  mkChart('ch-downtime',{
+    type:'bar',
+    data:{labels, datasets:[{
+      label:'Downtime (hrs)', data:ms.map(r=>r.downtime),
+      backgroundColor:C.dtA.replace('33','bb'), borderColor:C.dt, borderWidth:1, borderRadius:4,
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{y:{beginAtZero:true,ticks:{callback:v=>fmt(v)},grid:{color:'#f1f5f9'}},
+               x:{grid:{display:false}}}}
+  });
+
+  mkChart('ch-county-downtime',{
+    type:'bar',
+    data:{
+      labels:COUNTY_DOWNTIME.map(r=>r.county),
+      datasets:[{
+        label:'Downtime (hrs)', data:COUNTY_DOWNTIME.map(r=>r.downtime),
+        backgroundColor:C.pal.map(c=>c+'bb'), borderColor:C.pal, borderWidth:1, borderRadius:4,
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${fmtFull(c.parsed.x)} hrs`}}},
+      scales:{x:{beginAtZero:true,ticks:{callback:v=>fmt(v)},grid:{color:'#f1f5f9'}},
+               y:{grid:{display:false}}}}
+  });
+
+  mkChart('ch-daily-oil',{
+    type:'line',
+    data:{labels, datasets:[{
+      label:'Oil (BBL)', data:ms.map(r=>r.oil),
+      borderColor:C.oil, backgroundColor:C.oilA, fill:true, tension:.3, pointRadius:4,
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{y:{beginAtZero:true,ticks:{callback:v=>fmt(v)},grid:{color:'#f1f5f9'}},
+               x:{grid:{display:false}}}}
+  });
+
+  mkChart('ch-co2',{
+    type:'line',
+    data:{labels, datasets:[{
+      label:'CO₂ (tonnes)', data:ms.map(r=>r.co2),
+      borderColor:C.co2, backgroundColor:C.co2A, fill:true, tension:.3, pointRadius:4,
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{y:{beginAtZero:true,grid:{color:'#f1f5f9'}}, x:{grid:{display:false}}}}
+  });
+}
+
+// ── Tab switching ────────────────────────────────────────────────────────────
+const PAGES = ['overview','location','wells','ops'];
+function switchTab(id, btn){
+  PAGES.forEach(p=>{
+    document.getElementById('page-'+p).classList.toggle('active', p===id);
+  });
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAll();
+}
+
+// ── Main render ───────────────────────────────────────────────────────────────
+function renderAll(){
+  renderKPIs();
+  const active = document.querySelector('.page.active').id.replace('page-','');
+  if(active==='overview')  renderOverviewCharts();
+  if(active==='location')  renderLocationCharts();
+  if(active==='wells')     renderWellCharts();
+  if(active==='ops')       renderOpsCharts();
+}
+
+// ── Init ─────────────────────────────────────────────────────────────────────
+populateFilters();
+renderAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+LOCATION_DIM_ID,COUNTY,TOWN,LOCATION_KEY
+1,Allegany,Allen,Allegany||Allen
+2,Allegany,Alma,Allegany||Alma
+3,Allegany,Almond,Allegany||Almond
+4,Allegany,Amity,Allegany||Amity
+5,Allegany,Andover,Allegany||Andover
+6,Allegany,Angelica,Allegany||Angelica
+7,Allegany,Bolivar,Allegany||Bolivar
+8,Allegany,Clarksville,Allegany||Clarksville
+9,Allegany,Genesee,Allegany||Genesee
+10,Allegany,Granger,Allegany||Granger
+11,Allegany,Independence,Allegany||Independence
+12,Allegany,New Hudson,Allegany||New Hudson
+13,Allegany,Rushford,Allegany||Rushford
+14,Allegany,Scio,Allegany||Scio
+15,Allegany,Ward,Allegany||Ward
+16,Allegany,Wellsville,Allegany||Wellsville
+17,Allegany,Willing,Allegany||Willing
+18,Allegany,Wirt,Allegany||Wirt
+19,Cattaraugus,Allegany,Cattaraugus||Allegany
+20,Cattaraugus,Ashford,Cattaraugus||Ashford
+21,Cattaraugus,Carrollton,Cattaraugus||Carrollton
+22,Cattaraugus,Conewango,Cattaraugus||Conewango
+23,Cattaraugus,Dayton,Cattaraugus||Dayton
+24,Cattaraugus,East Otto,Cattaraugus||East Otto
+25,Cattaraugus,Ellicottville,Cattaraugus||Ellicottville
+26,Cattaraugus,Farmersville,Cattaraugus||Farmersville
+27,Cattaraugus,Freedom,Cattaraugus||Freedom
+28,Cattaraugus,Great Valley,Cattaraugus||Great Valley
+29,Cattaraugus,Hinsdale,Cattaraugus||Hinsdale
+30,Cattaraugus,Leon,Cattaraugus||Leon
+31,Cattaraugus,Little Valley,Cattaraugus||Little Valley
+32,Cattaraugus,Machias,Cattaraugus||Machias
+33,Cattaraugus,Napoli,Cattaraugus||Napoli
+34,Cattaraugus,New Albion,Cattaraugus||New Albion
+35,Cattaraugus,Olean,Cattaraugus||Olean
+36,Cattaraugus,Olean City,Cattaraugus||Olean City
+37,Cattaraugus,Otto,Cattaraugus||Otto
+38,Cattaraugus,Perrysburg,Cattaraugus||Perrysburg
+39,Cattaraugus,Persia,Cattaraugus||Persia
+40,Cattaraugus,Portville,Cattaraugus||Portville
+41,Cattaraugus,Randolph,Cattaraugus||Randolph
+42,Cattaraugus,South Valley,Cattaraugus||South Valley
+43,Cattaraugus,Yorkshire,Cattaraugus||Yorkshire
+44,Cayuga,Auburn City,Cayuga||Auburn City
+45,Cayuga,Aurelius,Cayuga||Aurelius
+46,Cayuga,Fleming,Cayuga||Fleming
+47,Cayuga,Ledyard,Cayuga||Ledyard
+48,Cayuga,Owasco,Cayuga||Owasco
+49,Cayuga,Scipio,Cayuga||Scipio
+50,Cayuga,Sennett,Cayuga||Sennett
+51,Cayuga,Springport,Cayuga||Springport
+52,Cayuga,Throop,Cayuga||Throop
+53,Chautauqua,Arkwright,Chautauqua||Arkwright
+54,Chautauqua,Busti,Chautauqua||Busti
+55,Chautauqua,Carroll,Chautauqua||Carroll
+56,Chautauqua,Charlotte,Chautauqua||Charlotte
+57,Chautauqua,Chautauqua,Chautauqua||Chautauqua
+58,Chautauqua,Cherry Creek,Chautauqua||Cherry Creek
+59,Chautauqua,Clymer,Chautauqua||Clymer
+60,Chautauqua,Dunkirk,Chautauqua||Dunkirk
+61,Chautauqua,Dunkirk City,Chautauqua||Dunkirk City
+62,Chautauqua,Ellery,Chautauqua||Ellery
+63,Chautauqua,Ellicott,Chautauqua||Ellicott
+64,Chautauqua,Ellington,Chautauqua||Ellington
+65,Chautauqua,French Creek,Chautauqua||French Creek
+66,Chautauqua,Gerry,Chautauqua||Gerry
+67,Chautauqua,Hanover,Chautauqua||Hanover
+68,Chautauqua,Harmony,Chautauqua||Harmony
+69,Chautauqua,Jamestown,Chautauqua||Jamestown
+70,Chautauqua,Kiantone,Chautauqua||Kiantone
+71,Chautauqua,Mina,Chautauqua||Mina
+72,Chautauqua,North Harmony,Chautauqua||North Harmony
+73,Chautauqua,Poland,Chautauqua||Poland
+74,Chautauqua,Pomfret,Chautauqua||Pomfret
+75,Chautauqua,Portland,Chautauqua||Portland
+76,Chautauqua,Ripley,Chautauqua||Ripley
+77,Chautauqua,Sheridan,Chautauqua||Sheridan
+78,Chautauqua,Sherman,Chautauqua||Sherman
+79,Chautauqua,Stockton,Chautauqua||Stockton
+80,Chautauqua,Villenova,Chautauqua||Villenova
+81,Chautauqua,Westfield,Chautauqua||Westfield
+82,Chemung,Big Flats,Chemung||Big Flats
+83,Chemung,Catlin,Chemung||Catlin
+84,Chemung,Elmira City,Chemung||Elmira City
+85,Chemung,Southport,Chemung||Southport
+86,Chemung,Van Etten,Chemung||Van Etten
+87,Chenango,Plymouth,Chenango||Plymouth
+88,Chenango,Preston,Chenango||Preston
+89,Chenango,Smyrna,Chenango||Smyrna
+90,Erie,Alden,Erie||Alden
+91,Erie,Aurora,Erie||Aurora
+92,Erie,Boston,Erie||Boston
+93,Erie,Brant,Erie||Brant
+94,Erie,Cheektowaga,Erie||Cheektowaga
+95,Erie,Clarence,Erie||Clarence
+96,Erie,Colden,Erie||Colden
+97,Erie,Collins,Erie||Collins
+98,Erie,Concord,Erie||Concord
+99,Erie,Eden,Erie||Eden
+100,Erie,Elma,Erie||Elma
+101,Erie,Evans,Erie||Evans
+102,Erie,Hamburg,Erie||Hamburg
+103,Erie,Holland,Erie||Holland
+104,Erie,Lackawanna,Erie||Lackawanna
+105,Erie,Lancaster,Erie||Lancaster
+106,Erie,Marilla,Erie||Marilla
+107,Erie,Newstead,Erie||Newstead
+108,Erie,North Collins,Erie||North Collins
+109,Erie,Orchard Park,Erie||Orchard Park
+110,Erie,Sardinia,Erie||Sardinia
+111,Erie,Wales,Erie||Wales
+112,Erie,West Seneca,Erie||West Seneca
+113,Genesee,Alabama,Genesee||Alabama
+114,Genesee,Alexander,Genesee||Alexander
+115,Genesee,Batavia,Genesee||Batavia
+116,Genesee,Bergen,Genesee||Bergen
+117,Genesee,Bethany,Genesee||Bethany
+118,Genesee,Darien,Genesee||Darien
+119,Genesee,Elba,Genesee||Elba
+120,Genesee,Le Roy,Genesee||Le Roy
+121,Genesee,Oakfield,Genesee||Oakfield
+122,Genesee,Pavilion,Genesee||Pavilion
+123,Genesee,Pembroke,Genesee||Pembroke
+124,Genesee,Stafford,Genesee||Stafford
+125,Livingston,Avon,Livingston||Avon
+126,Livingston,Caledonia,Livingston||Caledonia
+127,Livingston,Groveland,Livingston||Groveland
+128,Livingston,Leicester,Livingston||Leicester
+129,Livingston,Nunda,Livingston||Nunda
+130,Livingston,Portage,Livingston||Portage
+131,Livingston,Sparta,Livingston||Sparta
+132,Livingston,West Sparta,Livingston||West Sparta
+133,Livingston,York,Livingston||York
+134,Madison,Brookfield,Madison||Brookfield
+135,Madison,Eaton,Madison||Eaton
+136,Madison,Lebanon,Madison||Lebanon
+137,Niagara,Lewiston,Niagara||Lewiston
+138,Oneida,Sangerfield,Oneida||Sangerfield
+139,Onondaga,Marcellus,Onondaga||Marcellus
+140,Ontario,Bristol,Ontario||Bristol
+141,Ontario,Canandaigua,Ontario||Canandaigua
+142,Ontario,East Bloomfield,Ontario||East Bloomfield
+143,Ontario,Geneva,Ontario||Geneva
+144,Ontario,Phelps,Ontario||Phelps
+145,Ontario,Richmond,Ontario||Richmond
+146,Ontario,West Bloomfield,Ontario||West Bloomfield
+147,Oswego,Richland,Oswego||Richland
+148,Oswego,West Monroe,Oswego||West Monroe
+149,Schuyler,Dix,Schuyler||Dix
+150,Schuyler,Orange,Schuyler||Orange
+151,Seneca,Fayette,Seneca||Fayette
+152,Seneca,Junius,Seneca||Junius
+153,Seneca,Seneca Falls,Seneca||Seneca Falls
+154,Seneca,Tyre,Seneca||Tyre
+155,Seneca,Varick,Seneca||Varick
+156,Steuben,Avoca,Steuben||Avoca
+157,Steuben,Bath,Steuben||Bath
+158,Steuben,Bradford,Steuben||Bradford
+159,Steuben,Campbell,Steuben||Campbell
+160,Steuben,Caton,Steuben||Caton
+161,Steuben,Corning,Steuben||Corning
+162,Steuben,Greenwood,Steuben||Greenwood
+163,Steuben,Hartsville,Steuben||Hartsville
+164,Steuben,Hornby,Steuben||Hornby
+165,Steuben,Troupsburg,Steuben||Troupsburg
+166,Steuben,West Union,Steuben||West Union
+167,Steuben,Woodhull,Steuben||Woodhull
+168,Wayne,Butler,Wayne||Butler
+169,Wayne,Galen,Wayne||Galen
+170,Wyoming,Arcade,Wyoming||Arcade
+171,Wyoming,Attica,Wyoming||Attica
+172,Wyoming,Bennington,Wyoming||Bennington
+173,Wyoming,Castile,Wyoming||Castile
+174,Wyoming,Covington,Wyoming||Covington
+175,Wyoming,Gainesville,Wyoming||Gainesville
+176,Wyoming,Java,Wyoming||Java
+177,Wyoming,Middlebury,Wyoming||Middlebury
+178,Wyoming,Perry,Wyoming||Perry
+179,Wyoming,Pike,Wyoming||Pike
+180,Wyoming,Sheldon,Wyoming||Sheldon
+181,Wyoming,Warsaw,Wyoming||Warsaw
+182,Yates,Barrington,Yates||Barrington
+183,Yates,Benton,Yates||Benton
+184,Yates,Middlesex,Yates||Middlesex
+185,Yates,Milo,Yates||Milo
+186,Yates,Potter,Yates||Potter
+187,Yates,Starkey,Yates||Starkey
+188,Yates,Torrey,Yates||Torrey
